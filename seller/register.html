@@ -1,0 +1,211 @@
+
+<!-- ════════════════════════════════════════════════════════════════
+     SELLER REGISTER — Multi-step GST / Manual flow
+     REPLACE existing: <div id="formSellerRegister" ...>...</div>
+════════════════════════════════════════════════════════════════ -->
+<div id="formSellerRegister" style="display:none">
+
+  <!-- ── STEP A: GST or Manual? ── -->
+  <div id="srStepA">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5">
+      Speed up your setup — if you have a GST number we'll auto-fill your business details instantly.
+    </p>
+
+    <!-- GST Choice Buttons -->
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button type="button" onclick="srPickGST(true)" id="srBtnYesGST"
+        style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface2);
+               border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;
+               font-family:inherit;text-align:left;color:var(--text);width:100%">
+        <span style="font-size:22px;flex-shrink:0">⚡</span>
+        <span>
+          <strong style="display:block;font-size:13.5px;font-family:Sora,sans-serif">Yes, I have a GSTIN</strong>
+          <span style="font-size:12px;color:var(--muted)">Auto-fill name, address &amp; state from GST records</span>
+        </span>
+      </button>
+
+      <button type="button" onclick="srPickGST(false)" id="srBtnNoGST"
+        style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface2);
+               border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:all 0.2s;
+               font-family:inherit;text-align:left;color:var(--text);width:100%">
+        <span style="font-size:22px;flex-shrink:0">✏️</span>
+        <span>
+          <strong style="display:block;font-size:13.5px;font-family:Sora,sans-serif">No, fill manually</strong>
+          <span style="font-size:12px;color:var(--muted)">Enter your business details yourself</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── STEP B-GST: Enter & Fetch GSTIN ── -->
+  <div id="srStepGST" style="display:none">
+    <button type="button" onclick="srGoBack()" style="display:inline-flex;align-items:center;gap:5px;
+      background:none;border:none;font-size:12.5px;color:var(--muted);cursor:pointer;
+      font-family:inherit;padding:0;margin-bottom:14px">← Back</button>
+
+    <div class="form-group">
+      <label class="form-label">Your GSTIN</label>
+      <input id="srGSTIN" class="form-input" type="text" maxlength="15" autocomplete="off"
+        placeholder="e.g. 24ENAPP6835H1ZU"
+        oninput="this.value=this.value.toUpperCase();srOnGSTInput(this.value)"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();srFetchGST()}">
+      <div id="srGSTOk" style="display:none;margin-top:5px;padding:7px 11px;background:rgba(34,197,94,0.1);
+        border:1px solid var(--green,#22C55E);border-radius:8px;font-size:12px;color:var(--green,#22C55E);font-weight:600">
+        ✓ Valid GSTIN — <span id="srGSTStateName"></span>
+      </div>
+    </div>
+
+    <div id="srGSTStatus" style="display:none;margin-top:8px;padding:9px 12px;
+      border-radius:8px;font-size:13px;font-weight:500;align-items:center;gap:8px"></div>
+
+    <button type="button" id="srFetchBtn" onclick="srFetchGST()" disabled
+      class="form-submit" style="margin-top:12px">
+      <span id="srFetchBtnTxt">Fetch My Details →</span>
+    </button>
+
+    <p style="text-align:center;margin-top:10px;font-size:12px;color:var(--muted)">
+      Changed your mind? <a href="#" onclick="srGoBack();return false" style="color:var(--accent);text-decoration:none">Fill manually instead</a>
+    </p>
+  </div>
+
+  <!-- ── STEP C-GST: Review & Create Account ── -->
+  <div id="srStepConfirm" style="display:none">
+    <button type="button" onclick="srGoToGSTInput()" style="display:inline-flex;align-items:center;gap:5px;
+      background:none;border:none;font-size:12.5px;color:var(--muted);cursor:pointer;
+      font-family:inherit;padding:0;margin-bottom:10px">← Back</button>
+
+    <!-- Pre-filled Banner -->
+    <div style="background:rgba(34,197,94,0.1);border:1px solid var(--green,#22C55E);border-radius:8px;
+      padding:9px 12px;font-size:12.5px;font-weight:500;color:var(--green,#22C55E);
+      display:flex;align-items:center;gap:7px;margin-bottom:14px">
+      ✅ Business details fetched from GST records
+    </div>
+
+    <!-- Auto-filled fields (readonly) -->
+    <div class="form-row" style="margin-bottom:12px">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Legal Name <span style="background:rgba(34,197,94,0.15);color:var(--green,#22C55E);font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:0.04em;text-transform:uppercase">GST</span></label>
+        <input id="srCLegalName" class="form-input" type="text" readonly style="opacity:0.75;cursor:not-allowed">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Trade Name <span style="background:rgba(34,197,94,0.15);color:var(--green,#22C55E);font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:0.04em;text-transform:uppercase">GST</span></label>
+        <input id="srCTradeName" class="form-input" type="text" readonly style="opacity:0.75;cursor:not-allowed">
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">City <span style="background:rgba(34,197,94,0.15);color:var(--green,#22C55E);font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:0.04em;text-transform:uppercase">GST</span></label>
+        <input id="srCCity" class="form-input" type="text" readonly style="opacity:0.75;cursor:not-allowed">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">State <span style="background:rgba(34,197,94,0.15);color:var(--green,#22C55E);font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;letter-spacing:0.04em;text-transform:uppercase">GST</span></label>
+        <input id="srCState" class="form-input" type="text" readonly style="opacity:0.75;cursor:not-allowed">
+      </div>
+    </div>
+
+    <!-- Category (user fills) -->
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Category</label>
+      <select id="srCCat" class="form-select">
+        <option value="">Select category</option>
+        <option>Clothing &amp; Apparel</option>
+        <option>Electronics</option><option>Food &amp; Grocery</option>
+        <option>Hardware &amp; Tools</option><option>Textile &amp; Fabric</option>
+        <option>Medical &amp; Pharmacy</option><option>Agriculture</option>
+        <option>Chemical &amp; Plastics</option><option>Construction</option>
+        <option>Printing &amp; Packaging</option><option>Furniture &amp; Home</option>
+        <option>Jewellery &amp; Accessories</option><option>Wholesale Distribution</option>
+        <option>IT Services</option><option>Automobile</option><option>Others</option>
+      </select>
+    </div>
+
+    <!-- Email + Phone (user fills) -->
+    <div class="form-row" style="margin-bottom:12px">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Email</label>
+        <input id="srCEmail" class="form-input" type="email" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Phone / WhatsApp</label>
+        <input id="srCPhone" class="form-input" type="tel" placeholder="9876543210" maxlength="10">
+      </div>
+    </div>
+
+    <!-- Password -->
+    <div class="form-group" style="margin-bottom:16px">
+      <label class="form-label">Set Password <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted2)">min 8 characters</span></label>
+      <div class="input-wrap">
+        <input id="srCPwd" class="form-input" type="password" placeholder="Create a strong password" autocomplete="new-password">
+        <button class="pwd-toggle" type="button" onclick="togglePwd('srCPwd',this)" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button id="srCBtn" class="form-submit" type="button" onclick="doGSTRegister()">
+      🚀 Create My Account
+    </button>
+
+    <p class="form-footer">
+      Already have an account? <a href="#" onclick="switchTab('login');return false">Sign in</a>
+    </p>
+  </div>
+
+  <!-- ── STEP B-MANUAL: Existing basic form ── -->
+  <div id="srStepManual" style="display:none">
+    <button type="button" onclick="srGoBack()" style="display:inline-flex;align-items:center;gap:5px;
+      background:none;border:none;font-size:12.5px;color:var(--muted);cursor:pointer;
+      font-family:inherit;padding:0;margin-bottom:14px">← Back</button>
+
+    <div class="form-group">
+      <label class="form-label">Business Name</label>
+      <input id="srName" class="form-input" type="text" placeholder="e.g. Priya's Kurta House" autocomplete="organization">
+    </div>
+    <div class="form-row">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Email</label>
+        <input id="srEmail" class="form-input" type="email" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">City</label>
+        <input id="srCity" class="form-input" type="text" placeholder="e.g. Surat" autocomplete="address-level2">
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:16px">
+      <label class="form-label">Category</label>
+      <select id="srCat" class="form-select">
+        <option value="">Select your category</option>
+        <option value="clothing">Clothing &amp; Apparel</option>
+        <option value="electronics">Electronics &amp; Mobile</option>
+        <option value="food">Food &amp; Grocery</option>
+        <option value="hardware">Hardware &amp; Tools</option>
+        <option value="beauty">Beauty &amp; Personal Care</option>
+        <option value="textiles">Textiles &amp; Fabric</option>
+        <option value="furniture">Furniture &amp; Home</option>
+        <option value="jewellery">Jewellery &amp; Accessories</option>
+        <option value="wholesale">Wholesale Distribution</option>
+        <option value="other">Others</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted2)">min 8 characters</span></label>
+      <div class="input-wrap">
+        <input id="srPwd" class="form-input" type="password" placeholder="Create a strong password" autocomplete="new-password">
+        <button class="pwd-toggle" type="button" onclick="togglePwd('srPwd',this)" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <button id="srBtn" class="form-submit" type="button" onclick="doSellerRegister()">
+      Create Business Account
+    </button>
+    <p class="form-footer">
+      Already have an account? <a href="#" onclick="switchTab('login');return false">Sign in</a>
+    </p>
+    <p style="text-align:center;font-size:11px;color:var(--muted2);margin-top:10px">
+      By registering, you agree to our <a href="#" style="color:var(--muted)">Terms</a> &amp; <a href="#" style="color:var(--muted)">Privacy Policy</a>
+    </p>
+  </div>
+
+</div>
+<!-- END formSellerRegister -->
